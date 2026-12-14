@@ -1,0 +1,5 @@
+# Build outputs
+build/
+
+# Internal status log — local notes only, not part of the public repo.
+docs/STATUS.md

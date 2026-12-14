@@ -1,0 +1,45 @@
+#!/usr/bin/expect -f
+# MediPulse RT — scripted QNX 8.0 QEMU proof/demo run.
+# Boots the mkqnximage target (~/qnxvm) headless on the serial
+# console, runs the embedded /data/home/root/medipulse binary,
+# exercises /dev/medipulse fault injection + watchdog, and logs
+# the whole console session. Re-run with:
+#   expect ~/workspace/projects/qnx/proof/run-qemu-demo.exp
+# (rebuild the image first if the binary changed: the binary is
+# embedded via ~/qnxvm/local/snippets/data_files.custom)
+set timeout 120
+log_file -noappend ~/workspace/projects/qnx/proof/qemu-console.log
+cd ~/qnxvm
+spawn qemu-system-x86_64 -smp 2 -cpu max -m 512M \
+  -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 \
+  -netdev user,id=net0,hostfwd=tcp::5500-:22 \
+  -device virtio-net-pci,netdev=net0 \
+  -kernel output/ifs.bin \
+  -object rng-random,filename=/dev/urandom,id=rng0 \
+  -device virtio-rng-pci,rng=rng0 \
+  -monitor none -display none -serial mon:stdio
+
+expect "Startup complete"
+sleep 3
+send "\r"
+expect "# "
+send "uname -a; id; ls -l /data/home/root/medipulse\r"
+expect "# "
+send "/data/home/root/medipulse > /tmp/medipulse.log 2>&1 &\r"
+expect "# "
+send "sleep 3; echo ===LOG===; cat /tmp/medipulse.log; echo ===STATUS===; cat /dev/medipulse\r"
+expect "# "
+send "echo \"inject spo2-drop on\" > /dev/medipulse; sleep 14; echo ===STATUS-AFTER-INJECT===; cat /dev/medipulse; echo ===LOG-TAIL===; tail -25 /tmp/medipulse.log\r"
+expect "# "
+send "echo \"inject spo2-drop off\" > /dev/medipulse; sleep 12; echo ===STATUS-RECOVERY===; cat /dev/medipulse\r"
+expect "# "
+send "echo \"stall ecg on\" > /dev/medipulse; sleep 5; echo ===STATUS-STALL===; cat /dev/medipulse; echo ===LOG-TAIL2===; tail -30 /tmp/medipulse.log\r"
+expect "# "
+send "echo \"reset\" > /dev/medipulse; sleep 2; echo ===FINAL-STATUS===; cat /dev/medipulse; echo ===PIDIN===; pidin | grep -i medipulse; echo ===FULL-LOG===; cat /tmp/medipulse.log; echo ===END===\r"
+expect "# "
+send "slay medipulse; sync; echo PROOF-RUN-COMPLETE\r"
+expect "PROOF-RUN-COMPLETE"
+sleep 2
+# Ctrl-A x exits QEMU (serial mon:stdio escape)
+send "\x01x"
+expect eof

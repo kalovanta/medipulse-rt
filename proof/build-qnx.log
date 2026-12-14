@@ -1,0 +1,28 @@
+mkdir -p build
+qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -O2 -Iinclude -o build/medipulse src/medipulse.c src/main_qnx.c -lm
+Built build/medipulse for QNX 8.0 (x86_64).
+Copy to the target, e.g.: scp build/medipulse root@<qemu-ip>:/tmp/
+Then on target: /tmp/medipulse   (resource manager: /dev/medipulse)
+mkdir -p build
+qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -O2 -Iinclude -DMEDIPULSE_SLOG2 -o build/medipulse src/medipulse.c src/main_qnx.c -lm
+~/qnx800/host/linux/x86_64/usr/bin/x86_64-pc-nto-qnx8.0.0-ld: /tmp/fileIz6VJC_qcc_17677/main_qnx.o: in function `log_msg':
+main_qnx.c:(.text+0x53f): undefined reference to `slog2c'
+~/qnx800/host/linux/x86_64/usr/bin/x86_64-pc-nto-qnx8.0.0-ld: /tmp/fileIz6VJC_qcc_17677/main_qnx.o: in function `main':
+main_qnx.c:(.text.startup+0x167): undefined reference to `slog2_register'
+make: *** [Makefile:55: build/medipulse] Error 1
+mkdir -p build
+qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -O2 -Iinclude -o build/medipulse src/medipulse.c src/main_qnx.c -lm
+Built build/medipulse for QNX 8.0 (x86_64).
+Copy to the target, e.g.: scp build/medipulse root@<qemu-ip>:/tmp/
+Then on target: /tmp/medipulse   (resource manager: /dev/medipulse)
+mkdir -p build
+qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -O2 -Iinclude -DMEDIPULSE_SLOG2 -o build/medipulse src/medipulse.c src/main_qnx.c -lm -lslog2
+Built build/medipulse for QNX 8.0 (x86_64).
+Copy to the target, e.g.: scp build/medipulse root@<qemu-ip>:/tmp/
+Then on target: /tmp/medipulse   (resource manager: /dev/medipulse)
+mkdir -p build
+qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -O2 -Iinclude -o build/medipulse src/medipulse.c src/main_qnx.c -lm
+Built build/medipulse for QNX 8.0 (x86_64).
+Copy to the target, e.g.: scp build/medipulse root@<qemu-ip>:/tmp/
+Then on target: /tmp/medipulse   (resource manager: /dev/medipulse)
+c44f850e8b034be7fd3620c83d9e6047d3709da272da3cfc4316e5ae4402fd43  build/medipulse

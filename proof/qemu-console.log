@@ -1,0 +1,245 @@
+spawn qemu-system-x86_64 -smp 2 -cpu max -m 512M -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev user,id=net0,hostfwd=tcp::5500-:22 -device virtio-net-pci,netdev=net0 -kernel output/ifs.bin -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 -monitor none -display none -serial mon:stdio
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+---> Starting devb
+# ---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+---> Starting sshd
+Memory fault (core dumped) 
+---> Starting misc
+
+To exit QEMU, type <ctrl>a x
+
+[?7hProcess count:21
+Startup complete
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+
+# uname -a; id; ls -l /data/home/root/medipulse
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+uid=0(root) gid=0(root) groups=0(root)
+-rwxr-xr-x  1 root root 23928 2026-12-10 12:05 /data/home/root/medipulse
+# /data/home/root/medipulse > /tmp/medipulse.log 2>&1 &
+[1] 442370
+# sleep 3; echo ===LOG===; cat /tmp/medipulse.log; echo ===STATUS===; cat /dev/medipulse
+===LOG===
+[  0.001] MediPulse RT starting on QNX 8.0 (simulated patient monitor — not a medical device)
+[  0.010] supervisor running (tick 10 ms, prio 30)
+[  0.010] ecg sensor task running (period 100 ms, prio 25)
+[  0.011] spo2 sensor task running (period 500 ms, prio 20)
+[  0.012] resp sensor task running (period 1000 ms, prio 15)
+[  0.017] resource manager attached at /dev/medipulse
+  HR  72 bpm | SpO2 98.0 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.00/0.00 spo2 0.00/0.00 resp 0.00/0.00
+  HR  73 bpm | SpO2 98.3 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.44/2.00 spo2 0.00/0.00 resp 0.00/0.00
+  HR  72 bpm | SpO2 98.5 % | Resp 15 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.95/7.00 spo2 0.00/0.00 resp 0.00/0.00
+  HR  72 bpm | SpO2 98.7 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.62/7.00 spo2 0.00/0.00 resp 0.00/0.00
+===STATUS===
+MediPulse RT status
+  heart_rate_bpm : 72.2
+  spo2_pct       : 98.8
+  resp_rate_brpm : 13.7
+  alarm          : none (reasons 0x00)
+  supervisor     : NORMAL (faults 0)
+  pump           : RUNNING (halts 0)
+  restarts       : ecg 0, spo2 0, resp 0
+  jitter mean ms : ecg 1.097, spo2 0.000, resp 0.000
+commands: inject spo2-drop|tachycardia|apnea on|off ; stall ecg|spo2|resp on|off ; reset
+# echo "inject spo2-drop on" > /dev/medipulse; sleep 14; echo ===STATUS-AFTER-INJECT===; cat /dev/medipulse; echo ===LOG-TAIL===; tail -25 /tmp/medipulse.log
+===STATUS-AFTER-INJECT===
+MediPulse RT status
+  heart_rate_bpm : 73.8
+  spo2_pct       : 87.6
+  resp_rate_brpm : 13.2
+  alarm          : CRITICAL (reasons 0x04)
+  supervisor     : NORMAL (faults 0)
+  pump           : HALTED (halts 3)
+  restarts       : ecg 0, spo2 0, resp 0
+  jitter mean ms : ecg 0.256, spo2 0.121, resp 0.875
+commands: inject spo2-drop|tachycardia|apnea on|off ; stall ecg|spo2|resp on|off ; reset
+===LOG-TAIL===
+  HR  73 bpm | SpO2 97.5 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.90/8.00 spo2 0.00/0.00 resp 0.00/0.00
+  HR  72 bpm | SpO2 95.9 % | Resp 15 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.82/8.00 spo2 0.00/0.00 resp 0.00/0.00
+  HR  73 bpm | SpO2 94.7 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.68/8.00 spo2 0.00/0.00 resp 0.40/2.00
+[  6.779] ALARM WARNING (reasons 0x04)
+  HR  72 bpm | SpO2 93.6 % | Resp 14 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.58/8.00 spo2 0.00/0.00 resp 0.67/2.00
+  HR  72 bpm | SpO2 92.7 % | Resp 15 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.51/8.00 spo2 0.00/0.00 resp 0.57/2.00
+  HR  73 bpm | SpO2 91.8 % | Resp 15 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.45/8.00 spo2 0.12/2.00 resp 1.13/5.00
+  HR  71 bpm | SpO2 90.6 % | Resp 15 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.40/8.00 spo2 0.21/2.00 resp 1.56/5.00
+[ 10.695] ALARM CRITICAL (reasons 0x04)
+[ 10.696] PUMP HALTED
+[ 10.736] ALARM WARNING (reasons 0x04)
+[ 10.737] PUMP RUNNING
+[ 10.805] ALARM CRITICAL (reasons 0x04)
+[ 10.806] PUMP HALTED
+[ 10.815] ALARM WARNING (reasons 0x04)
+[ 10.816] PUMP RUNNING
+[ 10.825] ALARM CRITICAL (reasons 0x04)
+[ 10.826] PUMP HALTED
+  HR  70 bpm | SpO2 89.8 % | Resp 14 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.39/8.00 spo2 0.19/2.00 resp 1.40/5.00
+  HR  72 bpm | SpO2 89.3 % | Resp 14 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.35/8.00 spo2 0.17/2.00 resp 1.27/5.00
+  HR  72 bpm | SpO2 88.8 % | Resp 15 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.34/8.00 spo2 0.16/2.00 resp 1.17/5.00
+  HR  72 bpm | SpO2 88.3 % | Resp 14 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.32/8.00 spo2 0.15/2.00 resp 1.08/5.00
+  HR  73 bpm | SpO2 88.1 % | Resp 14 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.30/8.00 spo2 0.14/2.00 resp 1.00/5.00
+  HR  74 bpm | SpO2 87.6 % | Resp 14 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.28/8.00 spo2 0.13/2.00 resp 0.93/5.00
+  HR  74 bpm | SpO2 87.5 % | Resp 13 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.26/8.00 spo2 0.12/2.00 resp 0.88/5.00
+# echo "inject spo2-drop off" > /dev/medipulse; sleep 12; echo ===STATUS-RECOVERY===; cat /dev/medipulse
+===STATUS-RECOVERY===
+MediPulse RT status
+  heart_rate_bpm : 71.8
+  spo2_pct       : 95.8
+  resp_rate_brpm : 14.5
+  alarm          : none (reasons 0x00)
+  supervisor     : NORMAL (faults 0)
+  pump           : RUNNING (halts 3)
+  restarts       : ecg 0, spo2 0, resp 0
+  jitter mean ms : ecg 1.186, spo2 1.345, resp 1.607
+commands: inject spo2-drop|tachycardia|apnea on|off ; stall ecg|spo2|resp on|off ; reset
+# echo "stall ecg on" > /dev/medipulse; sleep 5; echo ===STATUS-STALL===; cat /dev/medipulse; echo ===LOG-TAIL2===; tail -30 /tmp/medipulse.log
+===STATUS-STALL===
+MediPulse RT status
+  heart_rate_bpm : 72.5
+  spo2_pct       : 97.3
+  resp_rate_brpm : 13.3
+  alarm          : none (reasons 0x00)
+  supervisor     : NORMAL (faults 1)
+  pump           : RUNNING (halts 4)
+  restarts       : ecg 1, spo2 0, resp 0
+  jitter mean ms : ecg 1.619, spo2 2.265, resp 2.485
+commands: inject spo2-drop|tachycardia|apnea on|off ; stall ecg|spo2|resp on|off ; reset
+===LOG-TAIL2===
+  HR  73 bpm | SpO2 89.7 % | Resp 12 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.34/8.00 spo2 0.27/4.00 resp 0.78/5.00
+[ 19.187] ALARM WARNING (reasons 0x04)
+[ 19.188] PUMP RUNNING
+  HR  72 bpm | SpO2 91.3 % | Resp 13 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.35/8.00 spo2 0.36/4.00 resp 0.74/5.00
+  HR  72 bpm | SpO2 91.8 % | Resp 14 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.33/8.00 spo2 0.34/4.00 resp 0.70/5.00
+  HR  72 bpm | SpO2 92.4 % | Resp 14 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.32/8.00 spo2 0.33/4.00 resp 0.67/5.00
+  HR  71 bpm | SpO2 92.8 % | Resp 14 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.31/8.00 spo2 0.31/4.00 resp 0.64/5.00
+  HR  71 bpm | SpO2 93.7 % | Resp 14 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.29/8.00 spo2 0.30/4.00 resp 0.61/5.00
+[ 24.358] ALARM none (reasons 0x00)
+[ 24.368] ALARM WARNING (reasons 0x04)
+[ 24.378] ALARM none (reasons 0x00)
+[ 24.388] ALARM WARNING (reasons 0x04)
+[ 24.398] ALARM none (reasons 0x00)
+  HR  71 bpm | SpO2 94.5 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.31/8.00 spo2 0.29/4.00 resp 0.58/5.00
+  HR  71 bpm | SpO2 95.0 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.29/8.00 spo2 0.27/4.00 resp 0.56/5.00
+  HR  72 bpm | SpO2 94.4 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.30/8.00 spo2 0.26/4.00 resp 0.54/5.00
+  HR  72 bpm | SpO2 95.2 % | Resp 13 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.76/34.00 spo2 0.25/4.00 resp 0.52/5.00
+  HR  72 bpm | SpO2 95.6 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.86/34.00 spo2 0.81/32.00 resp 1.61/31.00
+[ 29.768] command via /dev/medipulse: stall ecg on
+[ 29.969] WATCHDOG: deadline missed -> SAFE STATE, pump halted
+[ 29.973] WATCHDOG: supervised restart requested for ecg
+[ 29.975] PUMP HALTED
+[ 30.047] ecg sensor restarted by supervisor, resynchronised
+  HR  71 bpm | SpO2 96.1 % | Resp 15 /min | alarm none     | supervisor SAFE   | pump HALTED | jitter mean/max ms ecg 1.18/34.00 spo2 1.90/34.00 resp 1.62/31.00
+[ 31.060] WATCHDOG: sensors fresh for 1000 ms -> NORMAL
+[ 31.061] PUMP RUNNING
+  HR  71 bpm | SpO2 96.4 % | Resp 15 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 1.51/38.00 spo2 2.39/34.00 resp 2.67/33.00
+  HR  71 bpm | SpO2 96.4 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 1.46/38.00 spo2 2.32/34.00 resp 2.58/33.00
+  HR  72 bpm | SpO2 97.0 % | Resp 15 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 1.42/38.00 spo2 2.25/34.00 resp 2.50/33.00
+  HR  73 bpm | SpO2 97.0 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 1.65/46.00 spo2 2.30/34.00 resp 2.48/33.00
+# echo "reset" > /dev/medipulse; sleep 2; echo ===FINAL-STATUS===; cat /dev/medipulse; echo ===PIDIN===; pidin | grep -i medipulse; echo ===FULL-LOG===; cat /tmp/medipulse.log; echo ===END===
+===FINAL-STATUS===
+MediPulse RT status
+  heart_rate_bpm : 74.0
+  spo2_pct       : 98.0
+  resp_rate_brpm : 13.1
+  alarm          : none (reasons 0x00)
+  supervisor     : NORMAL (faults 1)
+  pump           : RUNNING (halts 4)
+  restarts       : ecg 1, spo2 0, resp 0
+  jitter mean ms : ecg 1.522, spo2 2.110, resp 2.444
+commands: inject spo2-drop|tachycardia|apnea on|off ; stall ecg|spo2|resp on|off ; reset
+===PIDIN===
+  442370   1 data/home/root/medipulse      10r RECEIVE        4                           
+  442370   2 data/home/root/medipulse      30f RECEIVE        1                           
+  442370   3 data/home/root/medipulse      25f RECEIVE        2                           
+  442370   4 data/home/root/medipulse      20f RECEIVE        3                           
+  442370   5 data/home/root/medipulse      15f RECEIVE        5                           
+===FULL-LOG===
+[  0.001] MediPulse RT starting on QNX 8.0 (simulated patient monitor — not a medical device)
+[  0.010] supervisor running (tick 10 ms, prio 30)
+[  0.010] ecg sensor task running (period 100 ms, prio 25)
+[  0.011] spo2 sensor task running (period 500 ms, prio 20)
+[  0.012] resp sensor task running (period 1000 ms, prio 15)
+[  0.017] resource manager attached at /dev/medipulse
+  HR  72 bpm | SpO2 98.0 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.00/0.00 spo2 0.00/0.00 resp 0.00/0.00
+  HR  73 bpm | SpO2 98.3 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.44/2.00 spo2 0.00/0.00 resp 0.00/0.00
+  HR  72 bpm | SpO2 98.5 % | Resp 15 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.95/7.00 spo2 0.00/0.00 resp 0.00/0.00
+  HR  72 bpm | SpO2 98.7 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.62/7.00 spo2 0.00/0.00 resp 0.00/0.00
+[  3.275] command via /dev/medipulse: inject spo2-drop on
+  HR  73 bpm | SpO2 97.5 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.90/8.00 spo2 0.00/0.00 resp 0.00/0.00
+  HR  72 bpm | SpO2 95.9 % | Resp 15 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.82/8.00 spo2 0.00/0.00 resp 0.00/0.00
+  HR  73 bpm | SpO2 94.7 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.68/8.00 spo2 0.00/0.00 resp 0.40/2.00
+[  6.779] ALARM WARNING (reasons 0x04)
+  HR  72 bpm | SpO2 93.6 % | Resp 14 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.58/8.00 spo2 0.00/0.00 resp 0.67/2.00
+  HR  72 bpm | SpO2 92.7 % | Resp 15 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.51/8.00 spo2 0.00/0.00 resp 0.57/2.00
+  HR  73 bpm | SpO2 91.8 % | Resp 15 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.45/8.00 spo2 0.12/2.00 resp 1.13/5.00
+  HR  71 bpm | SpO2 90.6 % | Resp 15 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.40/8.00 spo2 0.21/2.00 resp 1.56/5.00
+[ 10.695] ALARM CRITICAL (reasons 0x04)
+[ 10.696] PUMP HALTED
+[ 10.736] ALARM WARNING (reasons 0x04)
+[ 10.737] PUMP RUNNING
+[ 10.805] ALARM CRITICAL (reasons 0x04)
+[ 10.806] PUMP HALTED
+[ 10.815] ALARM WARNING (reasons 0x04)
+[ 10.816] PUMP RUNNING
+[ 10.825] ALARM CRITICAL (reasons 0x04)
+[ 10.826] PUMP HALTED
+  HR  70 bpm | SpO2 89.8 % | Resp 14 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.39/8.00 spo2 0.19/2.00 resp 1.40/5.00
+  HR  72 bpm | SpO2 89.3 % | Resp 14 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.35/8.00 spo2 0.17/2.00 resp 1.27/5.00
+  HR  72 bpm | SpO2 88.8 % | Resp 15 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.34/8.00 spo2 0.16/2.00 resp 1.17/5.00
+  HR  72 bpm | SpO2 88.3 % | Resp 14 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.32/8.00 spo2 0.15/2.00 resp 1.08/5.00
+  HR  73 bpm | SpO2 88.1 % | Resp 14 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.30/8.00 spo2 0.14/2.00 resp 1.00/5.00
+  HR  74 bpm | SpO2 87.6 % | Resp 14 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.28/8.00 spo2 0.13/2.00 resp 0.93/5.00
+  HR  74 bpm | SpO2 87.5 % | Resp 13 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.26/8.00 spo2 0.12/2.00 resp 0.88/5.00
+[ 17.566] command via /dev/medipulse: inject spo2-drop off
+  HR  73 bpm | SpO2 88.4 % | Resp 12 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.28/8.00 spo2 0.17/2.00 resp 0.82/5.00
+  HR  73 bpm | SpO2 89.7 % | Resp 12 /min | alarm CRITICAL | supervisor NORMAL | pump HALTED | jitter mean/max ms ecg 0.34/8.00 spo2 0.27/4.00 resp 0.78/5.00
+[ 19.187] ALARM WARNING (reasons 0x04)
+[ 19.188] PUMP RUNNING
+  HR  72 bpm | SpO2 91.3 % | Resp 13 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.35/8.00 spo2 0.36/4.00 resp 0.74/5.00
+  HR  72 bpm | SpO2 91.8 % | Resp 14 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.33/8.00 spo2 0.34/4.00 resp 0.70/5.00
+  HR  72 bpm | SpO2 92.4 % | Resp 14 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.32/8.00 spo2 0.33/4.00 resp 0.67/5.00
+  HR  71 bpm | SpO2 92.8 % | Resp 14 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.31/8.00 spo2 0.31/4.00 resp 0.64/5.00
+  HR  71 bpm | SpO2 93.7 % | Resp 14 /min | alarm WARNING  | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.29/8.00 spo2 0.30/4.00 resp 0.61/5.00
+[ 24.358] ALARM none (reasons 0x00)
+[ 24.368] ALARM WARNING (reasons 0x04)
+[ 24.378] ALARM none (reasons 0x00)
+[ 24.388] ALARM WARNING (reasons 0x04)
+[ 24.398] ALARM none (reasons 0x00)
+  HR  71 bpm | SpO2 94.5 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.31/8.00 spo2 0.29/4.00 resp 0.58/5.00
+  HR  71 bpm | SpO2 95.0 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.29/8.00 spo2 0.27/4.00 resp 0.56/5.00
+  HR  72 bpm | SpO2 94.4 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.30/8.00 spo2 0.26/4.00 resp 0.54/5.00
+  HR  72 bpm | SpO2 95.2 % | Resp 13 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.76/34.00 spo2 0.25/4.00 resp 0.52/5.00
+  HR  72 bpm | SpO2 95.6 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 0.86/34.00 spo2 0.81/32.00 resp 1.61/31.00
+[ 29.768] command via /dev/medipulse: stall ecg on
+[ 29.969] WATCHDOG: deadline missed -> SAFE STATE, pump halted
+[ 29.973] WATCHDOG: supervised restart requested for ecg
+[ 29.975] PUMP HALTED
+[ 30.047] ecg sensor restarted by supervisor, resynchronised
+  HR  71 bpm | SpO2 96.1 % | Resp 15 /min | alarm none     | supervisor SAFE   | pump HALTED | jitter mean/max ms ecg 1.18/34.00 spo2 1.90/34.00 resp 1.62/31.00
+[ 31.060] WATCHDOG: sensors fresh for 1000 ms -> NORMAL
+[ 31.061] PUMP RUNNING
+  HR  71 bpm | SpO2 96.4 % | Resp 15 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 1.51/38.00 spo2 2.39/34.00 resp 2.67/33.00
+  HR  71 bpm | SpO2 96.4 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 1.46/38.00 spo2 2.32/34.00 resp 2.58/33.00
+  HR  72 bpm | SpO2 97.0 % | Resp 15 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 1.42/38.00 spo2 2.25/34.00 resp 2.50/33.00
+  HR  73 bpm | SpO2 97.0 % | Resp 14 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 1.65/46.00 spo2 2.30/34.00 resp 2.48/33.00
+  HR  73 bpm | SpO2 97.4 % | Resp 13 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 1.61/46.00 spo2 2.23/34.00 resp 2.47/33.00
+[ 35.109] command via /dev/medipulse: reset  
+  HR  72 bpm | SpO2 97.7 % | Resp 13 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 1.57/46.00 spo2 2.17/34.00 resp 2.51/33.00
+  HR  74 bpm | SpO2 98.0 % | Resp 13 /min | alarm none     | supervisor NORMAL | pump RUNNING | jitter mean/max ms ecg 1.53/46.00 spo2 2.11/34.00 resp 2.44/33.00
+===END===
+# slay medipulse; sync; echo PROOF-RUN-COMPLETE
+PROOF-RUN-COMPLETE
+[1] + Terminated           /data/home/root/medipulse > /tmp/medipulse.log 
+# QEMU: Terminated
